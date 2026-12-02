@@ -20,7 +20,6 @@ struct Token {
     Token(TypeToken _type, std::string _token) : type(_type), token(_token) {}
 
     virtual double GetValue() const = 0;
-
     virtual ~Token() = default;
 };
 

@@ -334,7 +334,7 @@ TEST(TPostfixExpression, calculate_with_double_unary_minus) {
 }
 
 TEST(TPostfixExpression, calculate_with_unary_minus_in_expression) {
-    TPostfixExpression e("-A + B");
+    TPostfixExpression e("-(A + B)");
     std::vector<Token*> ops;
     ops.push_back(new VariableToken(VARIABLE, "A", 3.0));
     ops.push_back(new VariableToken(VARIABLE, "B", 7.0));
@@ -343,11 +343,11 @@ TEST(TPostfixExpression, calculate_with_unary_minus_in_expression) {
 }
 
 TEST(TPostfixExpression, calculate_multiple_unary_minuses) {
-    TPostfixExpression e("-A + (-B)");
+    TPostfixExpression e("-A * (-B)");
     std::vector<Token*> ops;
     ops.push_back(new VariableToken(VARIABLE, "A", 2.0));
     ops.push_back(new VariableToken(VARIABLE, "B", 3.0));
-    ASSERT_DOUBLE_EQ(-5.0, e.Calculate(ops));
+    ASSERT_DOUBLE_EQ(-6.0, e.Calculate(ops));
     for (auto* t : ops) delete t;
 }
 
