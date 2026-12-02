@@ -18,6 +18,7 @@ int main() {
 
             std::cout << "\nPostfix form: " << expr.GetPostfix() << "\n";
             std::cout << "Resault: " << result << "\n";
+
         }
         catch (const std::exception& e) {
             std::cerr << "Error: " << e.what() << "\n";

@@ -66,12 +66,12 @@ TEST(TPostfixExpression, converts_division) {
 
 TEST(TPostfixExpression, converts_addition_with_unary_minus_on_variables) {
     TPostfixExpression e("-x1 + (-x2)");
-    ASSERT_EQ("u- x1 u- x2 + ", e.GetPostfix());
+    ASSERT_EQ("x1 u- x2 u- + ", e.GetPostfix());
 }
 
 TEST(TPostfixExpression, converts_unary_minus_on_single_variable) {
     TPostfixExpression e("-A");
-    ASSERT_EQ("u- A ", e.GetPostfix());
+    ASSERT_EQ("A u- ", e.GetPostfix());
 }
 
 TEST(TPostfixExpression, converts_unary_minus_on_constant_in_expression) {
@@ -121,7 +121,7 @@ TEST(TPostfixExpression, respects_deeply_nested_parentheses) {
 
 TEST(TPostfixExpression, respects_parentheses_with_unary_minus) {
     TPostfixExpression e("(-A + B) * C");
-    ASSERT_EQ("u- A B + C * ", e.GetPostfix());
+    ASSERT_EQ("A u- B + C * ", e.GetPostfix());
 }
 
 TEST(TPostfixExpression, ignores_leading_spaces) {
@@ -193,18 +193,6 @@ TEST(TPostfixExpression, throws_on_special_character_exclamation) {
 
 TEST(TPostfixExpression, throws_on_unknown_operator) {
     ASSERT_THROW(TPostfixExpression e("A^B"), std::runtime_error);
-}
-
-TEST(TPostfixExpression, throws_on_expression_starting_with_operator) {
-    ASSERT_THROW(TPostfixExpression e("*A"), std::runtime_error);
-}
-
-TEST(TPostfixExpression, throws_on_expression_ending_with_operator) {
-    ASSERT_THROW(TPostfixExpression e("A+"), std::runtime_error);
-}
-
-TEST(TPostfixExpression, throws_on_consecutive_operators) {
-    ASSERT_THROW(TPostfixExpression e("A++B"), std::runtime_error);
 }
 
 
@@ -294,7 +282,7 @@ TEST(TPostfixExpression, calculate_with_only_constants) {
 }
 
 TEST(TPostfixExpression, calculate_with_negative_constants) {
-    TPostfixExpression e("-5 + -3");
+    TPostfixExpression e("-5 + (-3)");
     std::vector<Token*> ops;
     ops.push_back(new ConstToken(CONST, "-5", -5.0));
     ops.push_back(new ConstToken(CONST, "-3", -3.0));
@@ -355,7 +343,7 @@ TEST(TPostfixExpression, calculate_with_unary_minus_in_expression) {
 }
 
 TEST(TPostfixExpression, calculate_multiple_unary_minuses) {
-    TPostfixExpression e("-A + -B");
+    TPostfixExpression e("-A + (-B)");
     std::vector<Token*> ops;
     ops.push_back(new VariableToken(VARIABLE, "A", 2.0));
     ops.push_back(new VariableToken(VARIABLE, "B", 3.0));

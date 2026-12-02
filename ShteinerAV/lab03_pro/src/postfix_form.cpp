@@ -16,6 +16,7 @@ bool TPostfixExpression::valid_operand(char c, const std::string& buffer) const 
 
 int TPostfixExpression::GetPriority(const Token* op) const {
 	switch (op->token[0]) {
+	case 'u': return 4;
 	case '*': return 3;
 	case '/': return 3;
 	case '+': return 2;
@@ -61,7 +62,12 @@ void TPostfixExpression::Tokenizer(const std::string& expr) {
 			}
 
 			if (c == ' ') continue;
-			else if (c == '(') res.push_back(new BRToken(OPENBR, c));
+			else if (c == '(') {
+				if (unar_minus) {
+					res.push_back(new OperationToken(OPERATION, "u-")); unar_minus = false;
+				}
+				res.push_back(new BRToken(OPENBR, c));
+			}
 			else if (c == ')') res.push_back(new BRToken(CLOSEBR, c));
 			else if (c == '+' || c == '-' || c == '*' || c == '/') {
 				res.push_back(new OperationToken(OPERATION, c));
@@ -98,11 +104,6 @@ TPostfixExpression::TPostfixExpression(const std::string& expr) : infixExpr(expr
 	for (int i = 0; i < tokens.size(); i++) {
 		auto token = tokens[i];
 
-		if (token->token == "u-") {
-			TStack1.push(token);
-			continue;
-		}
-
 		if (token->type == VARIABLE || token->type == CONST) {
 			TStack1.push(token);
 		}
@@ -130,6 +131,7 @@ TPostfixExpression::TPostfixExpression(const std::string& expr) : infixExpr(expr
 			TStack2.push(token);
 		}
 	}
+
 
 	if (balance != 0) {
 		throw std::runtime_error("The balance of the parentheses is disrupted");
@@ -192,31 +194,15 @@ double TPostfixExpression::Calculate(const std::vector<Token*>& operands) const 
 	std::stringstream ss(postfixExpr);
 	std::string token_in_postfix;
 
-	bool unar_minus = false;
 	while (ss >> token_in_postfix) {
+		double val = 0.0;
+
 		if (token_in_postfix == "u-") {
-			unar_minus = true;
-			continue;
+			val = st.Top();
+			st.pop();
+			st.push(-val);
 		}
-
-		if (isalpha(token_in_postfix[0])) {
-			double val = 0.0;
-			bool found = false;
-
-			for (Token* operand : operands) {
-				if (operand->token == token_in_postfix) {
-					val = (unar_minus) ? operand->GetValue() * (-1) : operand->GetValue();
-					found = true;
-					break;
-				}
-			}
-
-			if (!found) throw std::runtime_error("The operand does not matter");
-			unar_minus = false;
-			st.push(val);
-		}
-		else if (token_in_postfix.size() > 1 || isdigit(token_in_postfix[0])) {
-			double val = 0.0;
+		else if (token_in_postfix.size() > 1 || isdigit(token_in_postfix[0]) || isalpha(token_in_postfix[0])) {
 			bool found = false;
 
 			for (Token* operand : operands) {
