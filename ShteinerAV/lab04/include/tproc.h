@@ -2,6 +2,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <stdexcept>
+#include <iostream>
 
 class TProc {
 private:
@@ -16,7 +17,7 @@ public:
 		return (JobId != -1) ? 1 : 0;
 	}
 
-	bool RunNewJob(int NewJobId) {
+	int RunNewJob(int NewJobId) {
 		if (JobId != -1) return 0;
 
 		JobId = NewJobId;
@@ -25,10 +26,9 @@ public:
 
 	int Update() {
 		if (JobId == -1) return 0;
-
 		int random_number = rand() % (100 - 1 + 1) + 1;
 
-		if (random_number < ProcRate*100) {
+		if (random_number <= ProcRate*100) {
 			JobId = -1; 
 			return 1;   
 		}
